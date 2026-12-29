@@ -21,9 +21,9 @@ namespace osu.Desktop
     public static class Program
     {
 #if DEBUG
-        private const string base_game_name = @"osu-development";
+        private const string base_game_name = @"osu-custom-practice-dev";
 #else
-        private const string base_game_name = @"osu";
+        private const string base_game_name = @"osu-custom-practice";
 #endif
 
         private static LegacyTcpIpcProvider? legacyIpc;
@@ -74,6 +74,13 @@ namespace osu.Desktop
             // Back up the cwd before DesktopGameHost changes it
             string cwd = Environment.CurrentDirectory;
 
+            // Keep framework-level storage (shader/font caches, framework.ini) inside this custom build's folder
+            // instead of writing another directory into the user's home directory.
+            string customDataDirectory = Environment.GetEnvironmentVariable("OSU_CUSTOM_DATA_DIR")
+                                         ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "data"));
+            Environment.SetEnvironmentVariable("XDG_DATA_HOME", Path.Combine(customDataDirectory, "framework"));
+            Environment.SetEnvironmentVariable("XDG_CACHE_HOME", Path.Combine(customDataDirectory, "framework-cache"));
+
             string gameName = base_game_name;
             bool tournamentClient = false;
 
@@ -104,7 +111,7 @@ namespace osu.Desktop
 
             var hostOptions = new HostOptions
             {
-                IPCPipeName = !tournamentClient ? OsuGame.IPC_PIPE_NAME : null,
+                IPCPipeName = !tournamentClient ? "osu-custom-practice" : null,
                 FriendlyGameName = OsuGameBase.GAME_NAME,
             };
 

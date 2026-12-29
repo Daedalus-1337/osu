@@ -18,7 +18,7 @@ namespace osu.Game.Rulesets.Mods
         /// An internal numeric bindable to hold and propagate min/max/precision.
         /// The value of this bindable should not be set.
         /// </summary>
-        internal readonly BindableFloat CurrentNumber = new BindableFloat
+        public readonly BindableFloat CurrentNumber = new BindableFloat
         {
             MinValue = 0,
             MaxValue = 10,

@@ -104,7 +104,19 @@ namespace osu.Desktop
                 return key?.OpenSubKey(WindowsAssociationManager.SHELL_OPEN_COMMAND)?.GetValue(string.Empty)?.ToString()?.Split('"')[1].Replace("osu!.exe", "");
         }
 
-        public static bool IsPackageManaged => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OSU_EXTERNAL_UPDATE_PROVIDER"));
+        // This custom practice build must never attempt to update itself (which could replace it with the official client).
+        public static bool IsPackageManaged => true;
+
+        /// <summary>
+        /// Keep this custom build's data completely separate from any normal osu! installation (and never migrate or copy an existing profile).
+        /// </summary>
+        protected override Storage CreateStorage(GameHost host, Storage defaultStorage)
+        {
+            string dataDirectory = Environment.GetEnvironmentVariable("OSU_CUSTOM_DATA_DIR")
+                                   ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "data"));
+
+            return new OsuStorage(host, host.GetStorage(dataDirectory));
+        }
 
         protected override UpdateManager CreateUpdateManager()
         {

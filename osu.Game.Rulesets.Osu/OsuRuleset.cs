@@ -207,6 +207,7 @@ namespace osu.Game.Rulesets.Osu
                     {
                         new OsuModTargetPractice(),
                         new OsuModDifficultyAdjust(),
+                        new OsuModCustomHitWindows(),
                         new OsuModClassic(),
                         new OsuModRandom(),
                         new OsuModMirror(),

@@ -1097,6 +1097,42 @@ namespace osu.Game.Tests.Visual.UserInterface
                 () => active ? Is.Not.EqualTo(ModCustomisationPanel.ModCustomisationPanelState.Collapsed) : Is.EqualTo(ModCustomisationPanel.ModCustomisationPanelState.Collapsed));
         }
 
+        [Test]
+        public void TestCustomHitWindowsSettingsPersist()
+        {
+            createScreen();
+
+            AddStep("select CW via panel", () => getPanelForMod(typeof(OsuModCustomHitWindows)).TriggerClick());
+            AddStep("open customisation panel", () => InputManager.MoveMouseTo(this.ChildrenOfType<ModCustomisationHeader>().Single()));
+            AddUntilStep("control loaded", () => getControl("300 window").IsLoaded);
+
+            AddStep("move to 300 slider", () => InputManager.MoveMouseTo(getControl("300 window").ChildrenOfType<HitWindowSettingsControl.HitWindowSlider>().First()));
+            AddStep("press right arrow", () => InputManager.Key(Key.Right));
+
+            AddAssert("mod value set", () => getSelectedMod<OsuModCustomHitWindows>().GreatWindow.Value != null);
+            AddAssert("api mod saved great window", () => new osu.Game.Online.API.APIMod(getSelectedMod<OsuModCustomHitWindows>()).Settings.ContainsKey("great_window"));
+
+            float saved = 0;
+            AddStep("record value", () => saved = getSelectedMod<OsuModCustomHitWindows>().GreatWindow.Value!.Value);
+
+            AddStep("change beatmap", () => modSelectOverlay.Beatmap.Value = CreateWorkingBeatmap(new Beatmap
+            {
+                BeatmapInfo = new BeatmapInfo { Difficulty = new BeatmapDifficulty { OverallDifficulty = 2 } }
+            }));
+            AddAssert("mod value kept", () => getSelectedMod<OsuModCustomHitWindows>().GreatWindow.Value == saved);
+            AddAssert("slider kept", () => getControl("300 window").Current.Value == saved);
+
+            AddStep("deselect CW via panel", () => getPanelForMod(typeof(OsuModCustomHitWindows)).TriggerClick());
+            AddAssert("CW deselected", () => !SelectedMods.Value.Any(m => m is OsuModCustomHitWindows));
+
+            AddStep("reselect CW via panel", () => getPanelForMod(typeof(OsuModCustomHitWindows)).TriggerClick());
+            AddAssert("CW reselected", () => SelectedMods.Value.OfType<OsuModCustomHitWindows>().Any());
+            AddUntilStep("settings controls visible again", () => getControl("300 window").IsLoaded && getControl("300 window").IsPresent && getControl("100 window").IsPresent);
+        }
+
+        private HitWindowSettingsControl getControl(string name) => modSelectOverlay.ChildrenOfType<ModCustomisationPanel>().Single()
+                                                                                        .ChildrenOfType<HitWindowSettingsControl>().First(c => c.LabelText == name);
+
         private T getSelectedMod<T>() where T : Mod => SelectedMods.Value.OfType<T>().Single();
 
         private ModPanel getPanelForMod(Type modType)

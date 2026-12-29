@@ -57,7 +57,7 @@ namespace osu.Game.Graphics.UserInterface
         /// The action to use to reset the value of <see cref="SliderBar{T}.Current"/> to the default.
         /// Triggered on double click.
         /// </summary>
-        public Action ResetToDefault { get; internal set; }
+        public Action ResetToDefault { get; set; }
 
         public RoundedSliderBar()
         {

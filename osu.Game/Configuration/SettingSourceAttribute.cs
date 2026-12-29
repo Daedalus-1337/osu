@@ -37,6 +37,11 @@ namespace osu.Game.Configuration
         public int? OrderPosition { get; }
 
         /// <summary>
+        /// Whether this setting should be excluded from generated UI controls (while still being serialised as a mod setting).
+        /// </summary>
+        public bool HiddenFromUI { get; set; }
+
+        /// <summary>
         /// The type of the settings control which handles this setting source.
         /// </summary>
         /// <remarks>
@@ -113,6 +118,9 @@ namespace osu.Game.Configuration
         {
             foreach (var (attr, property) in obj.GetOrderedSettingsSourceProperties())
             {
+                if (attr.HiddenFromUI)
+                    continue;
+
                 object value = property.GetValue(obj)!;
 
                 if (attr.SettingControlType != null)
